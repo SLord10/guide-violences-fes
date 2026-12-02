@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أنتِ لستِ وحدك — أداة التوجيه القانوني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Tokens ─── */
+    :root {
+      --ink:        #0F1B2D;
+      --ink-soft:   #3A4A5C;
+      --ink-muted:  #6B7A8D;
+      --surface:    #F7F5F2;
+      --surface-2:  #EDEAE5;
+      --purple:     #5E3D99;
+      --purple-mid: #7B5BBF;
+      --purple-lt:  #EDE7F6;
+      --teal:       #1A7A6E;
+      --teal-lt:    #E0F4F1;
+      --danger:     #C0392B;
+      --danger-lt:  #FDECEA;
+      --gold:       #A0732A;
+      --gold-lt:    #FDF3E0;
+      --white:      #FFFFFF;
+      --radius:     14px;
+      --radius-sm:  8px;
+      --shadow:     0 4px 24px rgba(15,27,45,.10);
+      --shadow-lg:  0 8px 40px rgba(15,27,45,.18);
+      --transition: 240ms cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─── Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Kufi Arabic', sans-serif;
+      background: var(--ink);
+      color: var(--surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ─── Background texture ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(94,61,153,.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 90%, rgba(26,122,110,.18) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Quick exit button ─── */
+    #quick-exit {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 1000;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 40px;
+      padding: 10px 22px;
+      font-family: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(192,57,43,.5);
+      transition: transform var(--transition), box-shadow var(--transition);
+      letter-spacing: .01em;
+    }
+    #quick-exit:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(192,57,43,.6); }
+    #quick-exit .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.8); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+
+    /* ─── Main wrapper ─── */
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      padding: 90px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ─── Welcome screen ─── */
+    #welcome {
+      text-align: center;
+      animation: fadeUp .6s ease both;
+    }
+    .welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--purple-lt);
+      color: var(--purple);
+      border-radius: 40px;
+      padding: 6px 18px;
+      font-size: .78rem;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    #welcome h1 {
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    #welcome h1 span { color: var(--purple-mid); }
+    #welcome p.lead {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: rgba(247,245,242,.75);
+      max-width: 500px;
+      margin: 0 auto 36px;
+      line-height: 1.8;
+    }
+    .trust-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+    .trust-pill {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 40px;
+      padding: 7px 16px;
+      font-size: .8rem;
+      color: rgba(247,245,242,.7);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .trust-pill svg { flex-shrink: 0; }
+
+    /* ─── CTA button ─── */
+    .btn-start {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px 36px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(94,61,153,.4);
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .btn-start:hover { background: var(--purple-mid); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(94,61,153,.5); }
+
+    /* ─── Quiz card ─── */
+    #quiz { width: 100%; display: none; }
+
+    .progress-bar-wrap {
+      width: 100%;
+      background: rgba(255,255,255,.1);
+      border-radius: 40px;
+      height: 5px;
+      margin-bottom: 36px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+      border-radius: 40px;
+      transition: width .4s ease;
+    }
+
+    .question-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      padding: 36px 32px 32px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp .4s ease both;
+    }
+    .q-step-label {
+      font-size: .75rem;
+      color: var(--purple-mid);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 10px;
+    }
+    .question-card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .hint {
+      font-size: .82rem;
+      color: rgba(247,245,242,.5);
+      margin-top: -18px;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    /* ─── Option buttons ─── */
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,.05);
+      border: 1.5px solid rgba(255,255,255,.1);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      text-align: right;
+      color: rgba(247,245,242,.88);
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all var(--transition);
+      line-height: 1.5;
+    }
+    .option-btn:hover {
+      background: rgba(94,61,153,.22);
+      border-color: var(--purple-mid);
+      color: var(--white);
+    }
+    .option-btn.selected {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: var(--white);
+      font-weight: 500;
+    }
+    .option-btn .opt-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+    }
+    .option-btn.selected .opt-icon { background: rgba(255,255,255,.2); }
+
+    /* ─── Danger option ─── */
+    .option-btn.danger-opt {
+      border-color: rgba(192,57,43,.4);
+      background: rgba(192,57,43,.08);
+    }
+    .option-btn.danger-opt:hover {
+      background: rgba(192,57,43,.2);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ─── Emergency screen ─── */
+    #emergency {
+      display: none;
+      width: 100%;
+      animation: fadeUp .4s ease both;
+    }
+    .emergency-card {
+      background: var(--danger-lt);
+      border: 2px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      color: var(--ink);
+    }
+    .emergency-card h2 {
+      font-size: 1.5rem;
+      color: var(--danger);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .emergency-card p {
+      font-size: .95rem;
+      margin-bottom: 28px;
+      line-height: 1.7;
+      color: var(--ink-soft);
+    }
+    .emergency-numbers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .emer-num {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 16px 12px;
+      border: 1.5px solid rgba(192,57,43,.2);
+    }
+    .emer-num .num { font-size: 2rem; font-weight: 700; color: var(--danger); }
+    .emer-num .label { font-size: .8rem; color: var(--ink-soft); margin-top: 4px; }
+
+    /* ─── Result card ─── */
+    #result {
+      display: none;
+      width: 100%;
+      animation: fadeUp .5s ease both;
+    }
+    .result-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .result-header h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .result-header p {
+      font-size: .9rem;
+      color: rgba(247,245,242,.6);
+      line-height: 1.6;
+    }
+
+    .roadmap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+    .rm-block {
+      border-radius: var(--radius);
+      padding: 24px 24px 20px;
+      border: 1px solid;
+    }
+    .rm-block.purple { background: rgba(94,61,153,.12); border-color: rgba(123,91,191,.35); }
+    .rm-block.teal   { background: rgba(26,122,110,.12); border-color: rgba(26,122,110,.35); }
+    .rm-block.gold   { background: rgba(160,115,42,.10); border-color: rgba(160,115,42,.3); }
+    .rm-block.red    { background: rgba(192,57,43,.08); border-color: rgba(192,57,43,.3); }
+
+    .rm-block-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .rm-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .purple .rm-icon { background: rgba(123,91,191,.25); }
+    .teal   .rm-icon { background: rgba(26,122,110,.25); }
+    .gold   .rm-icon { background: rgba(160,115,42,.2); }
+    .red    .rm-icon { background: rgba(192,57,43,.2); }
+
+    .rm-block-head h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.4;
+    }
+    .purple .rm-block-head h3 { color: #C9B8F0; }
+    .teal   .rm-block-head h3 { color: #93D9D3; }
+    .gold   .rm-block-head h3 { color: #E0C47A; }
+    .red    .rm-block-head h3 { color: #F5A09A; }
+
+    .rm-block ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rm-block ul li {
+      display: flex;
+      gap: 10px;
+      font-size: .88rem;
+      color: rgba(247,245,242,.8);
+      line-height: 1.65;
+      align-items: flex-start;
+    }
+    .rm-block ul li::before {
+      content: '←';
+      flex-shrink: 0;
+      margin-top: 2px;
+      opacity: .6;
+    }
+    .rm-block .law-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.06);
+      border-radius: var(--radius-sm);
+      font-size: .8rem;
+      color: rgba(247,245,242,.65);
+      line-height: 1.6;
+      border-right: 3px solid rgba(123,91,191,.5);
+    }
+
+    /* ─── Nav buttons ─── */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      gap: 12px;
+    }
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      border: none;
+    }
+    .btn-next {
+      background: var(--purple);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(94,61,153,.35);
+      margin-right: auto;
+    }
+    .btn-next:hover { background: var(--purple-mid); transform: translateY(-1px); }
+    .btn-next:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+    .btn-back {
+      background: rgba(255,255,255,.07);
+      color: rgba(247,245,242,.7);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .btn-back:hover { background: rgba(255,255,255,.12); color: var(--white); }
+    .btn-restart {
+      background: rgba(255,255,255,.07);
+      color: rgba(247,245,242,.8);
+      border: 1px solid rgba(255,255,255,.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      padding: 12px 20px;
+      font-family: inherit;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-top: 24px;
+    }
+    .btn-restart:hover { background: rgba(255,255,255,.13); color: var(--white); }
+
+    /* ─── Footer note ─── */
+    .footer-note {
+      margin-top: 48px;
+      text-align: center;
+      font-size: .75rem;
+      color: rgba(247,245,242,.3);
+      line-height: 1.8;
+      max-width: 440px;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 520px) {
+      .question-card { padding: 24px 18px 20px; }
+      .emergency-numbers { grid-template-columns: 1fr 1fr; }
+      #quick-exit { font-size: .78rem; padding: 9px 16px; }
+      .rm-block { padding: 20px 18px 16px; }
+    }
+
+    /* ─── Reduced motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Quick exit button -->
+<button id="quick-exit" onclick="quickExit()" aria-label="خروج سريع من الصفحة">
+  <span class="dot"></span>
+  خروج سريع
+</button>
+
+<div id="app">
+
+  <!-- ══════════ WELCOME ══════════ -->
+  <section id="welcome">
+    <div class="welcome-badge">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#5E3D99"/><path d="M4 6l1.5 1.5L8 4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      سري تماماً — لا يُطلب أي معلومات شخصية
+    </div>
+
+    <h1>أنتِ <span>لستِ</span> وحدك</h1>
+
+    <p class="lead">
+      هذا الفضاء مصمم لمساعدتك على معرفة حقوقك وخطواتك بشكل واضح وآمن،
+      خصوصاً في جهة فاس مكناس.
+    </p>
+
+    <div class="trust-row">
+      <span class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 1L2 3.5v4c0 2.76 2.14 5.33 5 5.95 2.86-.62 5-3.19 5-5.95v-4L7 1z" fill="rgba(94,61,153,.4)" stroke="#7B5BBF" stroke-width="1.2"/></svg>
+        لا يُحفظ أي شيء
+      </span>
+      <span class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" stroke="#7B5BBF" stroke-width="1.2"/><path d="M7 4v3.5l2 1" stroke="#7B5BBF" stroke-width="1.2" stroke-linecap="round"/></svg>
+        أقل من دقيقتين
+      </span>
+      <span class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M9 4l3 3-3 3" stroke="#7B5BBF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        توجيه مخصص لحالتك
+      </span>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">
+      ابدئي هنا — خطوة بخطوة
+      <svg width="18" height="18" fill="none" viewBox="0 0 18 18"><path d="M14 9H4M8 5l-4 4 4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </section>
+
+  <!-- ══════════ EMERGENCY ══════════ -->
+  <section id="emergency">
+    <div class="emergency-card">
+      <h2>🚨 اتصلي الآن فوراً</h2>
+      <p>سلامتك تأتي أولاً. اتصلي بأحد الأرقام التالية، أو اطلبي من شخص تثقين به أن يتصل نيابةً عنك.</p>
+      <div class="emergency-numbers">
+        <div class="emer-num">
+          <div class="num">19</div>
+          <div class="label">الشرطة</div>
+        </div>
+        <div class="emer-num">
+          <div class="num">177</div>
+          <div class="label">الدرك الملكي</div>
+        </div>
+        <div class="emer-num">
+          <div class="num">15</div>
+          <div class="label">الإسعاف</div>
+        </div>
+        <div class="emer-num">
+          <div class="num">8350</div>
+          <div class="label">الرقم الأخضر للعنف</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:24px;">
+      <button class="btn-restart" onclick="restartQuiz()">
+        <svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M2 7.5a5.5 5.5 0 1010.9-.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 4l-.1 2.6L10.4 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        الرجوع للبداية
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════ QUIZ ══════════ -->
+  <section id="quiz">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-nav btn-next" id="btn-next" onclick="nextStep()" disabled>
+        التالي
+        <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><path d="M12 8H4M7 5l-3 3 3 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn-nav btn-back" id="btn-back" onclick="prevStep()">
+        رجوع
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════ RESULT ══════════ -->
+  <section id="result">
+    <div class="result-header">
+      <h2>خارطة طريقك المخصصة</h2>
+      <p>بناءً على إجاباتك، إليك الخطوات العملية الأنسب لوضعك في <span id="city-name">منطقتك</span></p>
+    </div>
+    <div class="roadmap" id="roadmap-content">
+      <!-- filled by JS -->
+    </div>
+    <div style="text-align:center;">
+      <button class="btn-restart" onclick="restartQuiz()">
+        <svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M2 7.5a5.5 5.5 0 1010.9-.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 4l-.1 2.6L10.4 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        البدء من جديد
+      </button>
+    </div>
+  </section>
+
+  <p class="footer-note">
+    هذه الأداة للتوجيه الأولي فقط ولا تُغني عن الاستشارة القانونية المتخصصة.<br>
+    لا يُخزَّن أي من إجاباتك أو بياناتك.
+  </p>
+
+</div>
+
+<script>
+// ═══════════════════════════════
+// DATA
+// ═══════════════════════════════
+
+const questions = [
+  {
+    id: 'danger',
+    stepLabel: 'السؤال الأول — السلامة الفورية',
+    text: 'هل أنتِ الآن في خطر جسدي فوري أو تحتاجين إلى تدخل عاجل؟',
+    multi: false,
+    options: [
+      { id: 'yes', icon: '🚨', text: 'نعم، أنا في خطر الآن', cls: 'danger-opt', action: 'emergency' },
+      { id: 'no',  icon: '✅', text: 'لا، أنا في مكان آمن حالياً' }
+    ]
+  },
+  {
+    id: 'violence_type',
+    stepLabel: 'السؤال الثاني — طبيعة الضرر',
+    text: 'ما هي طبيعة الاعتداء أو الضرر الذي تتعرضين له؟',
+    hint: 'يمكنك اختيار أكثر من إجابة',
+    multi: true,
+    options: [
+      { id: 'physical',   icon: '🤕', text: 'عنف جسدي أو جنسي — ضرب، جرح، اعتداء' },
+      { id: 'psych',      icon: '💬', text: 'عنف نفسي أو لفظي — تهديد، سب، تشهير' },
+      { id: 'economic',   icon: '🏠', text: 'عنف اقتصادي — طرد من المنزل، الامتناع عن النفقة' },
+      { id: 'digital',    icon: '📱', text: 'عنف رقمي — ابتزاز إلكتروني، اختراق حسابات' }
+    ]
+  },
+  {
+    id: 'relation',
+    stepLabel: 'السؤال الثالث — صلة المعتدي',
+    text: 'ما هي صلتك بالشخص المعتدي؟',
+    multi: false,
+    options: [
+      { id: 'spouse',    icon: '💍', text: 'الزوج أو الطليق أو الخطيب' },
+      { id: 'family',    icon: '👨‍👩‍👧', text: 'أحد أفراد الأسرة أو الأقارب' },
+      { id: 'work',      icon: '🏢', text: 'شخص في محيط العمل أو الدراسة' },
+      { id: 'stranger',  icon: '👤', text: 'شخص غريب أو مجهول الهوية' }
+    ]
+  },
+  {
+    id: 'city',
+    stepLabel: 'السؤال الرابع — الموقع الجغرافي',
+    text: 'في أي مدينة أو منطقة تتواجدين حالياً؟',
+    multi: false,
+    options: [
+      { id: 'fes',          icon: '🏙️', text: 'فاس' },
+      { id: 'meknes',       icon: '🏙️', text: 'مكناس' },
+      { id: 'taza',         icon: '🏘️', text: 'تازة' },
+      { id: 'sefrou',       icon: '🏘️', text: 'صفرو' },
+      { id: 'ifrane',       icon: '🏔️', text: 'إفران' },
+      { id: 'hajeb',        icon: '🏘️', text: 'الحاجب' },
+      { id: 'taounate',     icon: '🏘️', text: 'تاونات' },
+      { id: 'moulay',       icon: '🏘️', text: 'مولاي يعقوب' },
+      { id: 'boulmane',     icon: '🏔️', text: 'بولمان' },
+      { id: 'rural',        icon: '🌾', text: 'وسط قروي / جماعة قروية' }
+    ]
+  },
+  {
+    id: 'need',
+    stepLabel: 'السؤال الخامس — احتياجك العاجل',
+    text: 'ما هي حاجتك الأساسية في هذه اللحظة؟',
+    multi: false,
+    options: [
+      { id: 'legal',    icon: '⚖️', text: 'حماية قانونية — تقديم شكاية، طلب أمر بالحماية' },
+      { id: 'shelter',  icon: '🏠', text: 'إيواء مؤقت وآمن — طُردت من المنزل' },
+      { id: 'psych',    icon: '🤝', text: 'دعم نفسي ومواكبة اجتماعية' }
+    ]
+  },
+  {
+    id: 'previous',
+    stepLabel: 'السؤال السادس — المسار السابق',
+    text: 'هل سبق لكِ التوجه إلى جهة رسمية بخصوص هذا الاعتداء؟',
+    multi: false,
+    options: [
+      { id: 'no_first', icon: '🆕', text: 'لا، هذه أول خطوة لي' },
+      { id: 'hospital', icon: '🏥', text: 'نعم، ذهبتُ للمستشفى' },
+      { id: 'police',   icon: '👮', text: 'نعم، قدمتُ شكاية لدى الشرطة أو الدرك' },
+      { id: 'court',    icon: '⚖️', text: 'نعم، توجهتُ للمحكمة' }
+    ]
+  },
+  {
+    id: 'obstacle',
+    stepLabel: 'السؤال السابع — نوع الصعوبة',
+    text: 'ما نوع الصعوبة أو التعثر الذي واجهتِه؟',
+    multi: false,
+    showIf: (answers) => !['no_first'].includes(answers['previous']),
+    options: [
+      { id: 'ok',        icon: '✅', text: 'تم توجيهي والتكفل بي بشكل جيد' },
+      { id: 'refused',   icon: '🚫', text: 'تم رفض استقبالي أو تسجيل شكايتي' },
+      { id: 'delay',     icon: '⏳', text: 'هناك تماطل وتأخير غير مبرر' },
+      { id: 'docs',      icon: '📄', text: 'طُلبت مني وثائق تعجيزية' }
+    ]
+  }
+];
+
+// City names map
+const cityNames = {
+  fes: 'فاس', meknes: 'مكناس', taza: 'تازة', sefrou: 'صفرو',
+  ifrane: 'إفران', hajeb: 'الحاجب', taounate: 'تاونات',
+  moulay: 'مولاي يعقوب', boulmane: 'بولمان', rural: 'الوسط القروي'
+};
+
+// ═══════════════════════════════
+// STATE
+// ═══════════════════════════════
+
+let answers = {};
+let currentIndex = 0;
+let activeQuestions = [];
+
+function getActiveQuestions() {
+  return questions.filter(q => !q.showIf || q.showIf(answers));
+}
+
+// ═══════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════
+
+function startQuiz() {
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  currentIndex = 0;
+  answers = {};
+  activeQuestions = getActiveQuestions();
+  renderQuestion();
+}
+
+function restartQuiz() {
+  answers = {};
+  currentIndex = 0;
+  ['emergency','result','quiz'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('welcome').style.display = 'block';
+  document.getElementById('welcome').style.animation = 'fadeUp .5s ease both';
+}
+
+function nextStep() {
+  const q = activeQuestions[currentIndex];
+  if (q.multi) {
+    const sel = [...document.querySelectorAll('.option-btn.selected')].map(b => b.dataset.id);
+    if (!sel.length) return;
+    answers[q.id] = sel;
+  } else {
+    const sel = document.querySelector('.option-btn.selected');
+    if (!sel) return;
+    if (sel.dataset.action === 'emergency') { showEmergency(); return; }
+    answers[q.id] = sel.dataset.id;
+  }
+
+  currentIndex++;
+  activeQuestions = getActiveQuestions();
+
+  if (currentIndex >= activeQuestions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function prevStep() {
+  if (currentIndex === 0) {
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('welcome').style.display = 'block';
+    return;
+  }
+  currentIndex--;
+  renderQuestion();
+}
+
+// ═══════════════════════════════
+// RENDER QUESTION
+// ═══════════════════════════════
+
+function renderQuestion() {
+  const q = activeQuestions[currentIndex];
+  const total = activeQuestions.length;
+  const pct = (currentIndex / total) * 100;
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  let optHtml = q.options.map(o => `
+    <button class="option-btn ${o.cls || ''}" data-id="${o.id}" data-action="${o.action || ''}"
+      onclick="selectOption(this, ${q.multi})">
+      <span class="opt-icon">${o.icon}</span>
+      <span>${o.text}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('question-card').innerHTML = `
+    <div class="q-step-label">${q.stepLabel}</div>
+    <h2>${q.text}</h2>
+    ${q.hint ? `<p class="hint">${q.hint}</p>` : ''}
+    <div class="options">${optHtml}</div>
+  `;
+
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('btn-next').textContent = currentIndex === total - 1 ? 'عرض النتيجة' : 'التالي';
+
+  // Reapply previous selections if any
+  const prev = answers[q.id];
+  if (prev) {
+    const ids = Array.isArray(prev) ? prev : [prev];
+    ids.forEach(id => {
+      const btn = document.querySelector(`.option-btn[data-id="${id}"]`);
+      if (btn) btn.classList.add('selected');
+    });
+    document.getElementById('btn-next').disabled = false;
+  }
+}
+
+function selectOption(btn, multi) {
+  if (!multi) {
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    // Auto-advance for single-choice if it's the danger question
+    const q = activeQuestions[currentIndex];
+    if (q.id === 'danger' && btn.dataset.action === 'emergency') {
+      showEmergency(); return;
+    }
+  } else {
+    btn.classList.toggle('selected');
+  }
+  const hasSelection = !!document.querySelector('.option-btn.selected');
+  document.getElementById('btn-next').disabled = !hasSelection;
+}
+
+// ═══════════════════════════════
+// EMERGENCY
+// ═══════════════════════════════
+
+function showEmergency() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('emergency').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════
+// RESULT BUILDER
+// ═══════════════════════════════
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+
+  const city    = answers['city'] || 'fes';
+  const cityLabel = cityNames[city] || 'منطقتك';
+  const types   = answers['violence_type'] || [];
+  const need    = answers['need'];
+  const prev    = answers['previous'];
+  const obs     = answers['obstacle'];
+  const rel     = answers['relation'];
+  const rural   = city === 'rural';
+
+  document.getElementById('city-name').textContent = cityLabel;
+
+  // ── Block 1: Immediate destination ──
+  let dest = '';
+  if (rural) {
+    dest = `<li>التوجه إلى <strong>مركز الدرك الملكي</strong> في الجماعة القروية الأقرب إليك</li>
+            <li>أو التوجه إلى <strong>خلية التكفل بالنساء</strong> بالمحكمة الابتدائية الأقرب</li>`;
+  } else {
+    const courts = {
+      fes: 'المحكمة الابتدائية بفاس (وكيل الملك)',
+      meknes: 'المحكمة الابتدائية بمكناس',
+      taza: 'المحكمة الابتدائية بتازة',
+      sefrou: 'المحكمة الابتدائية بصفرو',
+      ifrane: 'المحكمة الابتدائية بإفران',
+      hajeb: 'المحكمة الابتدائية بالحاجب',
+      taounate: 'المحكمة الابتدائية بتاونات',
+      moulay: 'المحكمة الابتدائية بفاس (الاختصاص)',
+      boulmane: 'المحكمة الابتدائية ببولمان'
+    };
+    dest = `<li>التوجه مباشرة إلى <strong>خلية التكفل بالنساء ضحايا العنف</strong> بـ ${courts[city] || 'المحكمة الابتدائية بالمدينة'}</li>`;
+    if (prev === 'police' && obs && obs !== 'ok') {
+      dest += `<li>أو تقديم شكاية مباشرة أمام <strong>وكيل الملك</strong> لأن النيابة العامة تُشرف على الشرطة القضائية</li>`;
+    }
+  }
+
+  // ── Block 2: Documents ──
+  let docs = '';
+  if (types.includes('physical')) {
+    docs += `<li>البطاقة الوطنية للتعريف بالهوية</li>
+             <li>شهادة طبية أولية تُثبت مدة العجز (تُنجز مجاناً في المستشفى العمومي)</li>`;
+    if (city === 'fes') {
+      docs += `<li>مستشفى الغساني أو ابن الخطيب بفاس — قسم الطوارئ</li>`;
+    }
+  }
+  if (types.includes('psych')) {
+    docs += `<li>البطاقة الوطنية</li><li>شهود أو تسجيلات صوتية / رسائل نصية كدليل</li>`;
+  }
+  if (types.includes('economic') && rel === 'spouse') {
+    docs += `<li>عقد الزواج أو الطلاق</li><li>البطاقة الوطنية</li><li>يمكن تفعيل <strong>المادة 53</strong> لطلب الإرجاع الفوري لبيت الزوجية</li>`;
+  }
+  if (types.includes('digital')) {
+    docs += `<li>حفظ الروابط والرسائل ولقطات الشاشة كدليل رقمي</li>
+             <li>البطاقة الوطنية</li>`;
+  }
+  if (!docs) docs = `<li>البطاقة الوطنية للتعريف بالهوية</li><li>أي وثيقة أو دليل متاح لديك</li>`;
+
+  // ── Block 3: Legal right ──
+  let legal = `<li>بموجب <strong>القانون 103.13</strong> المتعلق بمحاربة العنف ضد النساء، لديك الحق في تقديم شكاية وتلقي الحماية اللازمة</li>`;
+  if (prev === 'police' && obs === 'refused') {
+    legal += `<li>بموجب <strong>قانون المسطرة الجنائية</strong>، لا يحق للضابطة القضائية رفض تلقي شكايتك في جريمة عنف</li>
+              <li>يجب تسليمك <strong>وصل إيداع</strong> فور تقديم الشكاية</li>`;
+  }
+  if (need === 'shelter' && rel === 'spouse') {
+    legal += `<li>يمكن طلب أمر قضائي بالإبعاد الفوري للمعتدي من مسكن الزوجية</li>`;
+  }
+
+  // ── Block 4: Accountability / Recourse ──
+  let recourse = '';
+  const hasObstacle = prev && prev !== 'no_first' && obs && obs !== 'ok';
+  if (hasObstacle) {
+    recourse += `<li>إيداع <strong>تظلم إداري مكتوب</strong> لدى رئاسة المنطقة الأمنية أو رئاسة النيابة العامة</li>
+                 <li>رفع شكاية إلى <strong>اللجنة الجهوية لحقوق الإنسان — جهة فاس مكناس</strong> لطلب المؤازرة والرصد</li>
+                 <li>اللجوء إلى <strong>مؤسسة الوسيط</strong> في حالة استمرار التقصير الإداري</li>`;
+  }
+  if (need === 'shelter') {
+    recourse += `<li>التواصل مع <strong>مراكز الإيواء وجمعيات الدعم</strong> النشيطة بجهة فاس مكناس</li>
+                 <li>الاتصال بالرقم الأخضر <strong>8350</strong> للدعم النفسي والاجتماعي المجاني</li>`;
+  }
+  if (need === 'psych') {
+    recourse += `<li>التوجه إلى <strong>خلية الاستماع والمساعدة النفسية</strong> في أقرب مستشفى عمومي</li>
+                 <li>الاتصال بالرقم الأخضر <strong>8350</strong> (مجاني، متاح 24/7)</li>`;
+  }
+  if (!recourse) {
+    recourse = `<li>الاتصال بالرقم الأخضر <strong>8350</strong> للحصول على الدعم والمعلومات</li>
+                <li>يمكن اللجوء إلى <strong>جمعيات حقوق الإنسان</strong> المحلية للمؤازرة القانونية</li>`;
+  }
+
+  document.getElementById('roadmap-content').innerHTML = `
+    <div class="rm-block purple">
+      <div class="rm-block-head">
+        <div class="rm-icon">📍</div>
+        <h3>وجهتك الفورية</h3>
+      </div>
+      <ul>${dest}</ul>
+    </div>
+
+    <div class="rm-block teal">
+      <div class="rm-block-head">
+        <div class="rm-icon">📋</div>
+        <h3>الوثائق التي ستحتاجينها</h3>
+      </div>
+      <ul>${docs}</ul>
+    </div>
+
+    <div class="rm-block gold">
+      <div class="rm-block-head">
+        <div class="rm-icon">⚖️</div>
+        <h3>حقك القانوني — مُبسَّط</h3>
+      </div>
+      <ul>${legal}</ul>
+      <div class="law-note">المرجع: القانون 103.13 المتعلق بمحاربة العنف ضد النساء وقانون المسطرة الجنائية المغربي</div>
+    </div>
+
+    <div class="rm-block red">
+      <div class="rm-block-head">
+        <div class="rm-icon">🛡️</div>
+        <h3>${hasObstacle ? 'مسار المساءلة — كيف تردين على التقصير' : 'دعم ومؤازرة إضافية'}</h3>
+      </div>
+      <ul>${recourse}</ul>
+    </div>
+  `;
+
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════
+// QUICK EXIT
+// ═══════════════════════════════
+
+function quickExit() {
+  window.location.replace('https://meteo.ma');
+}
+
+// Keyboard shortcut: press Escape for quick exit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') quickExit();
+});
+</script>
+</body>
+</html>
