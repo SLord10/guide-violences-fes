@@ -171,12 +171,26 @@
     .btn-start:hover { background: var(--purple-mid); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(94,61,153,.5); }
 
     .project-name {
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .12em;
-      color: rgba(247,245,242,.35);
-      text-transform: none;
-      margin-bottom: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--white);
+      margin-bottom: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(94,61,153,.35), rgba(26,122,110,.25));
+      border: 1px solid rgba(123,91,191,.4);
+      border-radius: 40px;
+      padding: 10px 22px;
+    }
+    .project-name::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--purple-mid);
+      flex-shrink: 0;
     }
 
     /* ─── Quiz card ─── */
